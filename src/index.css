@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-brand: #d92323;
+  --color-brand-dark: #b91c1c;
+  --color-carbon: #141416;
+  --color-surface: #f8f9fa;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #18181b;
+    background-color: #ffffff;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: #ffffff;
+    color: #18181b;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seamless horizontal announcement marquee */
+@keyframes smp-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-smp-marquee {
+  display: flex;
+  width: max-content;
+  animation: smp-marquee 34s linear infinite;
+}
+
+.animate-smp-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-smp-marquee {
+    animation: none;
+  }
+}
+
+/* Custom Swiper subtle styling */
+.swiper-pagination-bullet {
+  background: #d4d4d8 !important;
+  opacity: 1 !important;
+}
+.swiper-pagination-bullet-active {
+  background: #d92323 !important;
+  width: 24px !important;
+  border-radius: 9999px !important;
+}
+section:first-child .swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+section:first-child .swiper-pagination-bullet-active {
+  background: #d92323 !important;
+}
+
+/* Print invoice styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

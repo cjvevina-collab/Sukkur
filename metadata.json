@@ -1,0 +1,6 @@
+{
+  "name": "Sukkur Motor's Point",
+  "description": "Genuine auto parts, body parts, engine components, suspension, and filters for Changan, FAW, MG, KIA, Proton, and Prince vehicles in Sukkur & across Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
