@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { fetchApiJson, queryFallbackProducts } from '../data/demoData';
 import type { Product } from '../types';
 
 const BRAND_FILTERS = ['Changan', 'FAW', 'MG', 'Proton', 'Prince', 'KIA', 'Haval', 'Chery'];
@@ -99,12 +100,18 @@ export function ShopPage() {
     if (sort) qs.set('sort', sort);
     qs.set('limit', String(limit));
 
-    fetch(`/api/products?${qs.toString()}`)
-      .then((r) => r.json())
+    fetchApiJson<{ products?: Product[]; total?: number; __httpError?: boolean }>(
+      `/api/products?${qs.toString()}`
+    )
       .then((data) => {
-        if (active) {
-          setProducts(data.products || []);
-          setTotal(data.total || 0);
+        if (!active) return;
+        if (data && !data.__httpError && Array.isArray(data.products)) {
+          setProducts(data.products);
+          setTotal(data.total || data.products.length);
+        } else {
+          const fallback = queryFallbackProducts(qs);
+          setProducts(fallback.products);
+          setTotal(fallback.total);
         }
       })
       .finally(() => {

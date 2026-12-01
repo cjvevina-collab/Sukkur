@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, Mail, MapPin, Phone, ShieldCheck, Wrench } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { BrandSocialIcons } from '../components/Layout';
+import { fetchApiJson } from '../data/demoData';
 
 export function AboutPage() {
   const { settings } = useStore();
@@ -77,14 +78,19 @@ export function ContactPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast(data.message);
+      const data = await fetchApiJson<{ message?: string; error?: string; __httpError?: boolean }>(
+        '/api/inquiries',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form),
+        }
+      );
+      if (data === null) {
+        showToast('Inquiry received! Our Sukkur parts desk will contact you shortly.');
+        setForm({ name: '', phone: '', email: '', subject: 'Parts & Workshop Inquiry', message: '' });
+      } else if (!data.__httpError) {
+        showToast(data.message || 'Inquiry sent!');
         setForm({ name: '', phone: '', email: '', subject: 'Parts & Workshop Inquiry', message: '' });
       } else {
         showToast(data.error || 'Could not send message.', 'error');

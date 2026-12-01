@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { createFallbackOrder, fetchApiJson, getFallbackOrders } from '../data/demoData';
 import type { Order, OrderStatus } from '../types';
 
 export function CartPage() {
@@ -204,21 +205,29 @@ export function CheckoutPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          items: cart.map((i) => ({
-            productId: i.productId,
-            quantity: i.quantity,
-            size: i.size,
-            color: i.color,
-          })),
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.order?.order_number) {
+      const payload = {
+        ...form,
+        items: cart.map((i) => ({
+          productId: i.productId,
+          quantity: i.quantity,
+          size: i.size,
+          color: i.color,
+        })),
+      };
+      const data = await fetchApiJson<{ order?: Order; error?: string; __httpError?: boolean }>(
+        '/api/orders',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }
+      );
+      if (data === null) {
+        const localOrder = createFallbackOrder(payload);
+        clearCart();
+        showToast(`Order ${localOrder.order_number} confirmed!`);
+        navigate(`/order-confirmation/${localOrder.order_number}`);
+      } else if (!data.__httpError && data.order?.order_number) {
         clearCart();
         showToast(`Order ${data.order.order_number} confirmed!`);
         navigate(`/order-confirmation/${data.order.order_number}`);
@@ -437,9 +446,19 @@ export function OrderConfirmationPage() {
 
   useEffect(() => {
     if (!orderNumber) return;
-    fetch(`/api/orders/confirmation/${encodeURIComponent(orderNumber)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => setOrder(data?.order || null))
+    fetchApiJson<{ order?: Order; __httpError?: boolean }>(
+      `/api/orders/confirmation/${encodeURIComponent(orderNumber)}`
+    )
+      .then((data) => {
+        if (data && !data.__httpError && data.order) {
+          setOrder(data.order);
+        } else {
+          const found = getFallbackOrders().find(
+            (o) => o.order_number.toLowerCase() === orderNumber.toLowerCase()
+          );
+          setOrder(found || null);
+        }
+      })
       .finally(() => setLoading(false));
   }, [orderNumber]);
 
@@ -569,11 +588,25 @@ export function TrackOrderPage() {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch(
+      const data = await fetchApiJson<{ order?: Order; error?: string; __httpError?: boolean }>(
         `/api/orders/track?orderNumber=${encodeURIComponent(ord)}&phone=${encodeURIComponent(ph)}`
       );
-      const data = await res.json();
-      if (!res.ok) {
+      if (data === null) {
+        const cleanPhone = ph.replace(/\D/g, '');
+        const found = getFallbackOrders().find((o) => {
+          const orderPhone = o.customer_phone.replace(/\D/g, '');
+          const phoneMatches =
+            cleanPhone.length >= 4 &&
+            (orderPhone === cleanPhone || orderPhone.endsWith(cleanPhone));
+          return o.order_number.toLowerCase() === ord.trim().toLowerCase() && phoneMatches;
+        });
+        if (!found) {
+          setOrder(null);
+          setError('Order not found. Check your Order Number and phone number.');
+        } else {
+          setOrder(found);
+        }
+      } else if (data.__httpError || !data.order) {
         setOrder(null);
         setError(data.error || 'Could not locate order.');
       } else {

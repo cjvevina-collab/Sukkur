@@ -8,6 +8,14 @@ import type {
   SiteSettings,
   Testimonial,
 } from '../types';
+import {
+  DEMO_BANNERS,
+  DEMO_CATEGORIES,
+  DEMO_FAQS,
+  DEMO_SETTINGS,
+  DEMO_TESTIMONIALS,
+  fetchApiJson,
+} from '../data/demoData';
 
 interface AdminAuthInfo {
   authenticated: boolean;
@@ -58,44 +66,6 @@ interface StoreContextValue {
   adminFetch: (url: string, options?: RequestInit) => Promise<Response>;
 }
 
-const FALLBACK_SETTINGS: SiteSettings = {
-  siteName: "Sukkur Motor's Point",
-  tagline: 'Care for car',
-  logo: '/assets/brand/logo.jpg',
-  favicon: '/assets/brand/logo.jpg',
-  primaryColor: '#d92323',
-  accentColor: '#141416',
-  phone: '0334-9310999',
-  secondaryPhone: '0314-7130005',
-  whatsapp: '03349310999',
-  email: 'sukkurmotorspoint@gmail.com',
-  address: 'Denter Painter Market Street No 2, Near Magsi CNG Station, New Bus Stand Main Shikarpur Road, Sukkur',
-  businessHours: 'Mon – Sat: 9:00 AM – 8:30 PM | Sun: By Appointment',
-  facebookUrl: 'https://www.facebook.com/ashfaque.ahmed.1088',
-  instagramUrl: '',
-  youtubeUrl: '',
-  tiktokUrl: '',
-  currency: 'PKR',
-  flatShippingFee: 350,
-  freeShippingThreshold: 15000,
-  codEnabled: true,
-  lowStockThreshold: 5,
-  maintenanceMode: false,
-  announcementText:
-    "Cash on Delivery Across Pakistan  •  Genuine Parts for Changan, FAW, MG, Proton, Prince, KIA, JAC & Haval  •  Denting, Painting & Mechanical Workshop in Sukkur  •  WhatsApp Order Desk: 0334-9310999",
-  aboutTitle: "Sukkur's Trusted Hub for Genuine Chinese & Modern Auto Parts",
-  aboutBody:
-    "Located at Denter Painter Market Street No 2 near New Bus Stand Sukkur, Sukkur Motor's Point supplies genuine body panels, engine assemblies, suspension kits, service parts, and OEM filters nationwide via Cash on Delivery.",
-  aboutImage: '/src/assets/images/about_parts_warehouse_1796146239315.jpg',
-  workshopTitle: 'Denting, Painting, Mechanical Workshop & Insurance Claims',
-  workshopBody:
-    'Precision chassis alignment, paint booth finishing, and insurance claim assistance backed by authentic inventory.',
-  privacyPolicy: '',
-  termsConditions: '',
-  shippingPolicy: '',
-  returnPolicy: '',
-};
-
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const CART_STORAGE_KEY = 'smp_cart_v1';
@@ -103,12 +73,12 @@ const WISHLIST_STORAGE_KEY = 'smp_wishlist_v1';
 const RECENT_STORAGE_KEY = 'smp_recent_v1';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useState<SiteSettings>(FALLBACK_SETTINGS);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [banners, setBanners] = useState<Banner[]>([]);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [faqs, setFaqs] = useState<FaqItem[]>([]);
-  const [loadingBootstrap, setLoadingBootstrap] = useState(true);
+  const [settings, setSettings] = useState<SiteSettings>(DEMO_SETTINGS);
+  const [categories, setCategories] = useState<Category[]>(DEMO_CATEGORIES);
+  const [banners, setBanners] = useState<Banner[]>(DEMO_BANNERS);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(DEMO_TESTIMONIALS);
+  const [faqs, setFaqs] = useState<FaqItem[]>(DEMO_FAQS);
+  const [loadingBootstrap, setLoadingBootstrap] = useState(false);
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
@@ -163,17 +133,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const refreshBootstrap = useCallback(async () => {
     try {
-      const res = await fetch('/api/bootstrap');
-      if (res.ok) {
-        const data = await res.json();
+      const data = await fetchApiJson<{
+        settings?: SiteSettings;
+        categories?: Category[];
+        banners?: Banner[];
+        testimonials?: Testimonial[];
+        faqs?: FaqItem[];
+        __httpError?: boolean;
+      }>('/api/bootstrap');
+      if (data && !data.__httpError) {
         if (data.settings) setSettings(data.settings);
-        if (Array.isArray(data.categories)) setCategories(data.categories);
-        if (Array.isArray(data.banners)) setBanners(data.banners);
-        if (Array.isArray(data.testimonials)) setTestimonials(data.testimonials);
-        if (Array.isArray(data.faqs)) setFaqs(data.faqs);
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCategories(data.categories);
+        }
+        if (Array.isArray(data.banners) && data.banners.length > 0) {
+          setBanners(data.banners);
+        }
+        if (Array.isArray(data.testimonials) && data.testimonials.length > 0) {
+          setTestimonials(data.testimonials);
+        }
+        if (Array.isArray(data.faqs) && data.faqs.length > 0) {
+          setFaqs(data.faqs);
+        }
       }
-    } catch (err) {
-      console.error('Bootstrap load error:', err);
+    } catch {
+      // keep client-side demo data active
     } finally {
       setLoadingBootstrap(false);
     }

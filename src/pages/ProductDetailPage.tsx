@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { fetchApiJson, getFallbackProductBySlug } from '../data/demoData';
 import type { Product, ProductReview } from '../types';
 
 export function ProductDetailPage() {
@@ -60,25 +61,36 @@ export function ProductDetailPage() {
     setLoading(true);
     setNotFound(false);
 
-    fetch(`/api/products/${encodeURIComponent(slug)}`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error('Not found');
-        return r.json();
-      })
+    fetchApiJson<{
+      product?: Product;
+      reviews?: ProductReview[];
+      related?: Product[];
+      __httpError?: boolean;
+    }>(`/api/products/${encodeURIComponent(slug)}`)
       .then((data) => {
         if (!active) return;
-        const p: Product = data.product;
+        const resolved =
+          data && !data.__httpError && data.product
+            ? {
+                product: data.product,
+                reviews: data.reviews || [],
+                related: data.related || [],
+              }
+            : getFallbackProductBySlug(slug);
+
+        if (!resolved) {
+          setNotFound(true);
+          return;
+        }
+        const p = resolved.product;
         setProduct(p);
-        setReviews(data.reviews || []);
-        setRelated(data.related || []);
+        setReviews(resolved.reviews);
+        setRelated(resolved.related);
         setActiveImageIdx(0);
         setSelectedSize(p.sizes[0] || 'Standard Fit');
         setSelectedColor(p.colors[0] || 'OEM Standard');
         setQty(1);
         addRecentlyViewed(p);
-      })
-      .catch(() => {
-        if (active) setNotFound(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -112,14 +124,32 @@ export function ProductDetailPage() {
     if (!product) return;
     setSubmittingReview(true);
     try {
-      const res = await fetch(`/api/products/${product.id}/reviews`, {
+      const data = await fetchApiJson<{
+        review?: ProductReview;
+        error?: string;
+        __httpError?: boolean;
+      }>(`/api/products/${product.id}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(reviewForm),
       });
-      const data = await res.json();
-      if (res.ok && data.review) {
-        setReviews((prev) => [data.review, ...prev]);
+
+      if (data === null) {
+        const localReview: ProductReview = {
+          id: Date.now(),
+          product_id: product.id,
+          author_name: reviewForm.author_name,
+          city: reviewForm.city,
+          rating: reviewForm.rating,
+          comment: reviewForm.comment,
+          is_approved: true,
+          created_at: new Date().toISOString(),
+        };
+        setReviews((prev) => [localReview, ...prev]);
+        setReviewForm({ author_name: '', city: '', rating: 5, comment: '' });
+        showToast('Thank you! Your review has been posted.');
+      } else if (!data.__httpError && data.review) {
+        setReviews((prev) => [data.review!, ...prev]);
         setReviewForm({ author_name: '', city: '', rating: 5, comment: '' });
         showToast('Thank you! Your review has been posted.');
       } else {

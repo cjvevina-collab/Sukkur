@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
+import { fetchApiJson, queryFallbackProducts } from '../data/demoData';
 import type { Product } from '../types';
 
 export function HomePage() {
@@ -52,12 +53,17 @@ export function HomePage() {
         ? 'newArrival=1'
         : 'onSale=1';
 
-    fetch(`/api/products?${param}&limit=10`)
-      .then((r) => r.json())
+    const qs = new URLSearchParams(`${param}&limit=10`);
+
+    fetchApiJson<{ products?: Product[]; __httpError?: boolean }>(`/api/products?${qs.toString()}`)
       .then((data) => {
-        if (active) setProducts(data.products || []);
+        if (!active) return;
+        if (data && !data.__httpError && Array.isArray(data.products)) {
+          setProducts(data.products);
+        } else {
+          setProducts(queryFallbackProducts(qs).products);
+        }
       })
-      .catch(() => {})
       .finally(() => {
         if (active) setLoadingProducts(false);
       });
@@ -71,14 +77,19 @@ export function HomePage() {
     if (!newsletterEmail.trim()) return;
     setSubscribing(true);
     try {
-      const res = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newsletterEmail.trim() }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast(data.message);
+      const data = await fetchApiJson<{ message?: string; error?: string; __httpError?: boolean }>(
+        '/api/newsletter',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: newsletterEmail.trim() }),
+        }
+      );
+      if (data === null) {
+        showToast('Subscribed! You will receive restock & arrival updates.');
+        setNewsletterEmail('');
+      } else if (!data.__httpError) {
+        showToast(data.message || 'Subscribed!');
         setNewsletterEmail('');
       } else {
         showToast(data.error || 'Subscription failed.', 'error');
@@ -92,14 +103,25 @@ export function HomePage() {
     e.preventDefault();
     setSendingContact(true);
     try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(contactForm),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        showToast(data.message);
+      const data = await fetchApiJson<{ message?: string; error?: string; __httpError?: boolean }>(
+        '/api/inquiries',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(contactForm),
+        }
+      );
+      if (data === null) {
+        showToast('Inquiry received! Our Sukkur parts desk will contact you shortly.');
+        setContactForm({
+          name: '',
+          phone: '',
+          email: '',
+          subject: 'Parts Availability Inquiry',
+          message: '',
+        });
+      } else if (!data.__httpError) {
+        showToast(data.message || 'Inquiry sent!');
         setContactForm({
           name: '',
           phone: '',

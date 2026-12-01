@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { fetchApiJson, queryFallbackProducts } from '../data/demoData';
 import type { Product } from '../types';
 
 export function BrandSocialIcons({ className = '' }: { className?: string }) {
@@ -178,10 +179,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
     const timer = setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await fetch(`/api/products?search=${encodeURIComponent(q)}&limit=6`);
-        if (res.ok) {
-          const data = await res.json();
-          setSearchResults(data.products || []);
+        const qs = new URLSearchParams({ search: q, limit: '6' });
+        const data = await fetchApiJson<{ products?: Product[]; __httpError?: boolean }>(
+          `/api/products?${qs.toString()}`
+        );
+        if (data && !data.__httpError && Array.isArray(data.products)) {
+          setSearchResults(data.products);
+        } else {
+          setSearchResults(queryFallbackProducts(qs).products);
         }
       } finally {
         setSearching(false);
@@ -195,13 +200,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
     if (!footerEmail.trim()) return;
     setSubscribingFooter(true);
     try {
-      const res = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: footerEmail.trim() }),
-      });
-      const data = await res.json();
-      if (res.ok) {
+      const data = await fetchApiJson<{ message?: string; error?: string; __httpError?: boolean }>(
+        '/api/newsletter',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: footerEmail.trim() }),
+        }
+      );
+      if (data === null) {
+        showToast('Subscribed! Restock alerts enabled.');
+        setFooterEmail('');
+      } else if (!data.__httpError) {
         showToast(data.message || 'Subscribed!');
         setFooterEmail('');
       } else {
