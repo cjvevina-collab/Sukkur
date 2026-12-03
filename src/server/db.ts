@@ -17,15 +17,15 @@ db.pragma('foreign_keys = ON');
 export const DEFAULT_SETTINGS: SiteSettings = {
   siteName: "Sukkur Motor's Point",
   tagline: 'Care for car',
-  logo: '/assets/brand/logo.jpg',
-  favicon: '/assets/brand/logo.jpg',
+  logo: 'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png',
+  favicon: 'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png',
   primaryColor: '#d92323',
   accentColor: '#141416',
   phone: '0334-9310999',
-  secondaryPhone: '0314-7130005',
+  secondaryPhone: '0333-7140838',
   whatsapp: '03349310999',
   email: 'sukkurmotorspoint@gmail.com',
-  address: 'Denter Painter Market Street No 2, Near Magsi CNG Station, New Bus Stand Main Shikarpur Road, Sukkur',
+  address: 'Street No 2 Near Magsi CNG Station Denter Painter Market Bus Stand Shikarpur Road Sukkur',
   businessHours: 'Mon – Sat: 9:00 AM – 8:30 PM | Sun: By Appointment',
   facebookUrl: 'https://www.facebook.com/ashfaque.ahmed.1088',
   instagramUrl: '',
@@ -38,14 +38,14 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   lowStockThreshold: 5,
   maintenanceMode: false,
   announcementText:
-    "Cash on Delivery Across Pakistan  •  Genuine Parts for Changan, FAW, MG, Proton, Prince, KIA, JAC & Haval  •  Denting, Painting & Mechanical Workshop in Sukkur  •  WhatsApp Order Desk: 0334-9310999",
-  aboutTitle: "Sukkur's Trusted Hub for Genuine Chinese & Modern Auto Parts",
+    "Cash on Delivery Across Pakistan  •  Genuine Spare Parts for 40+ Car Brands  •  WhatsApp: 0334-9310999  •  Call: 0333-7140838",
+  aboutTitle: "Sukkur's Trusted Store for Genuine & OEM Auto Spare Parts",
   aboutBody:
-    "Located at Denter Painter Market Street No 2 near New Bus Stand Sukkur, Sukkur Motor's Point supplies genuine body panels, engine assemblies, suspension kits, service parts, and OEM filters across Sindh and nationwide via Cash on Delivery. Alongside retail & wholesale parts supply, our dedicated denting, painting, and mechanical workshop handles complete accident repairs and insurance claims.",
+    "Located at Street No 2 Near Magsi CNG Station Denter Painter Market Bus Stand Shikarpur Road Sukkur, Sukkur Motor's Point supplies 100% genuine body parts, engine components, suspension assemblies, service parts, filters, and electrical parts across Pakistan via Cash on Delivery.",
   aboutImage: '/src/assets/images/about_parts_warehouse_1796146239315.jpg',
-  workshopTitle: 'Denting, Painting, Mechanical Workshop & Insurance Claims',
+  workshopTitle: 'Nationwide Cash on Delivery & Fitment Verification',
   workshopBody:
-    'From precision chassis alignment and factory-grade paint booths to complete insurance claim assistance for Changan, FAW, MG, KIA, and Proton vehicles—every repair is backed by authentic parts directly from our inventory.',
+    'Every part is checked against your vehicle model and chassis number before dispatch—packed safely in Sukkur and delivered straight to your doorstep across Sindh and nationwide.',
   privacyPolicy:
     "Sukkur Motor's Point respects your privacy. Customer names, phone numbers, and delivery addresses collected during Cash on Delivery checkout or contact inquiries are used strictly to process, dispatch, and verify orders across Pakistan. We never sell or share customer details with unrelated third parties.",
   termsConditions:
@@ -252,10 +252,30 @@ function seedInitialData(): void {
         5,
         1,
       ],
+      [
+        'Electrical Parts',
+        'electrical-parts',
+        'Alternators, starter motors, O2 sensors, relays, switches, and harnesses.',
+        '/src/assets/images/prod_windshield_mirrors_1796148182737.jpg',
+        6,
+        1,
+      ],
     ];
     for (const c of categories) {
       insertCat.run(...c);
     }
+  } else {
+    db.prepare(
+      `INSERT OR IGNORE INTO categories (name, slug, description, image, sort_order, is_visible)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).run(
+      'Electrical Parts',
+      'electrical-parts',
+      'Alternators, starter motors, O2 sensors, relays, switches, and harnesses.',
+      '/src/assets/images/prod_windshield_mirrors_1796148182737.jpg',
+      6,
+      1
+    );
   }
 
   // Seed products if empty
@@ -634,38 +654,92 @@ function seedInitialData(): void {
       1
     );
     insertBanner.run(
-      'Denting, Painting, Mechanical Bay & Insurance Claims',
-      'Complete accident repair, paint booth care, and genuine spare parts installation in Sukkur.',
-      'Visit Workshop',
-      '/about',
-      '/src/assets/images/banner_workshop_care_1796148182348.jpg',
+      'Genuine Periodic Service Kits & OEM Oil, Air & Cabin Filters',
+      'Keep every drive smooth with authentic filters, ceramic brake pads, and maintenance bundles.',
+      'Shop Filters',
+      '/category/filters',
+      '/src/assets/images/hero_autoparts_workshop_1796146237892.jpg',
       4,
       1
     );
   }
 
   // Upgrade any legacy flex-banner image paths in existing databases to bespoke studio photography
-  db.prepare("UPDATE banners SET image = '/src/assets/images/banner_changan_mg_parts_1796148181274.jpg' WHERE image LIKE '%hero_autoparts_workshop%'").run();
+  db.prepare("UPDATE banners SET image = '/src/assets/images/banner_changan_mg_parts_1796148181274.jpg' WHERE image LIKE '%hero_autoparts_workshop%' AND sort_order = 1").run();
   db.prepare("UPDATE banners SET image = '/src/assets/images/banner_engine_performance_1796148182043.jpg' WHERE image LIKE '%/assets/brand/img1.jpg%'").run();
   db.prepare("UPDATE banners SET image = '/src/assets/images/banner_suspension_brakes_1796148181940.jpg' WHERE image LIKE '%/assets/brand/img3.jpg%'").run();
-  const has4thBanner = (db.prepare("SELECT COUNT(*) as cnt FROM banners WHERE image LIKE '%banner_workshop_care%'").get() as { cnt: number }).cnt;
-  if (has4thBanner === 0) {
-    db.prepare(
-      'INSERT INTO banners (title, subtitle, cta_text, cta_link, image, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    ).run(
-      'Denting, Painting, Mechanical Bay & Insurance Claims',
-      'Complete accident repair, paint booth care, and genuine spare parts installation in Sukkur.',
-      'Visit Workshop',
-      '/about',
-      '/src/assets/images/banner_workshop_care_1796148182348.jpg',
-      4,
-      1
-    );
-  }
+  db.prepare(
+    `UPDATE banners
+     SET title = 'Genuine Periodic Service Kits & OEM Oil, Air & Cabin Filters',
+         subtitle = 'Keep every drive smooth with authentic filters, ceramic brake pads, and maintenance bundles.',
+         cta_text = 'Shop Filters',
+         cta_link = '/category/filters',
+         image = '/src/assets/images/hero_autoparts_workshop_1796146237892.jpg'
+     WHERE image LIKE '%banner_workshop_care%' OR title LIKE '%Denting%'`
+  ).run();
   db.prepare("UPDATE products SET images_json = replace(images_json, '/assets/brand/img1.jpg', '/src/assets/images/banner_changan_mg_parts_1796148181274.jpg') WHERE images_json LIKE '%img1.jpg%'").run();
   db.prepare("UPDATE products SET images_json = replace(images_json, '/assets/brand/img2.jpg', '/src/assets/images/banner_suspension_brakes_1796148181940.jpg') WHERE images_json LIKE '%img2.jpg%'").run();
   db.prepare("UPDATE products SET images_json = replace(images_json, '/assets/brand/img3.jpg', '/src/assets/images/banner_changan_mg_parts_1796148181274.jpg') WHERE images_json LIKE '%img3.jpg%'").run();
   db.prepare("UPDATE products SET images_json = replace(images_json, '/assets/brand/img4.jpg', '/src/assets/images/prod_windshield_mirrors_1796148182737.jpg') WHERE images_json LIKE '%img4.jpg%'").run();
+
+  // Migrate logo, favicon, address, and phone numbers in existing DBs to latest owner-provided details
+  const upsertSetting = db.prepare(
+    'INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)'
+  );
+  upsertSetting.run('logo', JSON.stringify(DEFAULT_SETTINGS.logo));
+  upsertSetting.run('favicon', JSON.stringify(DEFAULT_SETTINGS.favicon));
+  upsertSetting.run('phone', JSON.stringify(DEFAULT_SETTINGS.phone));
+  upsertSetting.run('secondaryPhone', JSON.stringify(DEFAULT_SETTINGS.secondaryPhone));
+  upsertSetting.run('whatsapp', JSON.stringify(DEFAULT_SETTINGS.whatsapp));
+  upsertSetting.run('address', JSON.stringify(DEFAULT_SETTINGS.address));
+  upsertSetting.run('announcementText', JSON.stringify(DEFAULT_SETTINGS.announcementText));
+  upsertSetting.run('aboutBody', JSON.stringify(DEFAULT_SETTINGS.aboutBody));
+
+  // Ensure the 6th category has at least 1 product in existing DBs
+  const elcExists = (db.prepare("SELECT COUNT(*) as cnt FROM products WHERE sku = 'SMP-ELC-601'").get() as { cnt: number }).cnt;
+  if (elcExists === 0) {
+    const elcCat = db.prepare("SELECT id FROM categories WHERE slug = 'electrical-parts'").get() as { id: number } | undefined;
+    if (elcCat) {
+      db.prepare(`
+        INSERT INTO products (
+          name, slug, sku, category_id, brand, price, sale_price, stock_qty,
+          short_description, description, images_json, sizes_json, colors_json,
+          tags_json, badge, is_featured, is_new_arrival, is_best_seller, is_published
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        'Changan Alsvin & MG Alternator & Oxygen Sensor Assembly',
+        'changan-alsvin-mg-alternator-sensor-assembly',
+        'SMP-ELC-601',
+        elcCat.id,
+        'Changan',
+        22500,
+        19900,
+        9,
+        'OEM high-output alternator & factory-calibrated O2 sensor assembly.',
+        'Genuine electrical charging and EFI sensor replacement unit tested for stable voltage output across Changan Alsvin, MG HS, and modern EFI engines.',
+        JSON.stringify([
+          '/src/assets/images/prod_windshield_mirrors_1796148182737.jpg',
+          '/src/assets/images/cat_engine_parts_1796146237639.jpg',
+        ]),
+        JSON.stringify(['Changan Alsvin 1.5L', 'MG HS 1.5T', 'KIA Sportage']),
+        JSON.stringify(['OEM Factory Spec']),
+        JSON.stringify(['Electrical Parts', 'Alternator', 'Sensor', 'Changan', 'MG']),
+        'New',
+        1,
+        1,
+        0,
+        1
+      );
+    }
+  }
+
+  // Migrate any legacy workshop/insurance text in existing site_settings to pure spare-parts retail copy
+  const syncSettingIfLegacy = db.prepare(
+    `UPDATE site_settings SET value = ? WHERE key = ? AND (value LIKE '%Denting%' OR value LIKE '%Insurance%' OR value LIKE '%Workshop%' OR value LIKE '%showroom in Sukkur%')`
+  );
+  syncSettingIfLegacy.run(JSON.stringify(DEFAULT_SETTINGS.aboutTitle), 'aboutTitle');
+  syncSettingIfLegacy.run(JSON.stringify(DEFAULT_SETTINGS.workshopTitle), 'workshopTitle');
+  syncSettingIfLegacy.run(JSON.stringify(DEFAULT_SETTINGS.workshopBody), 'workshopBody');
 
   // Seed FAQs if empty
   const faqCount = (db.prepare('SELECT COUNT(*) as cnt FROM faqs').get() as { cnt: number }).cnt;
@@ -693,8 +767,8 @@ function seedInitialData(): void {
         1,
       ],
       [
-        'Do you also offer denting, painting, and insurance claim repairs?',
-        'Yes. Our workshop at Street No 2, Denter Painter Market near New Bus Stand Sukkur provides full denting, painting, mechanical repairs, and insurance claim handling.',
+        'What is your return and exchange policy for spare parts?',
+        'Unused spare parts in original unopened packaging with intact seals can be exchanged within 7 days of delivery. Message 0334-9310999 with your order number for quick assistance.',
         4,
         1,
       ],
@@ -702,6 +776,13 @@ function seedInitialData(): void {
     for (const f of faqs) {
       insertFaq.run(...f);
     }
+  } else {
+    db.prepare(
+      `UPDATE faqs
+       SET question = 'What is your return and exchange policy for spare parts?',
+           answer = 'Unused spare parts in original unopened packaging with intact seals can be exchanged within 7 days of delivery. Message 0334-9310999 with your order number for quick assistance.'
+       WHERE question LIKE '%denting%' OR question LIKE '%insurance%'`
+    ).run();
   }
 
   // Seed authentic customer testimonials if empty

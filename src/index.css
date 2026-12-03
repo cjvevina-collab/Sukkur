@@ -1,12 +1,13 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-brand: #d92323;
   --color-brand-dark: #b91c1c;
-  --color-carbon: #141416;
+  --color-carbon: #0d0d0f;
   --color-surface: #f8f9fa;
 }
 
@@ -19,25 +20,66 @@
     overflow-x: clip;
   }
 
+  html.dark {
+    color: #f4f4f5;
+    background-color: #0a0a0b;
+  }
+
   body {
     margin: 0;
-    background-color: #ffffff;
-    color: #18181b;
+    background-color: inherit;
+    color: inherit;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
+}
+
+html {
+  scrollbar-color: #d92323 #f4f4f5;
+  scrollbar-width: thin;
+}
+
+html.dark {
+  scrollbar-color: #d92323 #141417;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f4f5;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #141417;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ef4444 0%, #d92323 100%);
+  border-radius: 9999px;
+  border: 2px solid #f4f4f5;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  border-color: #141417;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b91c1c;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Seamless horizontal announcement marquee */
+/* Seamless horizontal marquees */
 @keyframes smp-marquee {
   0% {
     transform: translate3d(0, 0, 0);
@@ -47,13 +89,29 @@
   }
 }
 
+@keyframes smp-marquee-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .animate-smp-marquee {
   display: flex;
   width: max-content;
-  animation: smp-marquee 34s linear infinite;
+  animation: smp-marquee 38s linear infinite;
 }
 
-.animate-smp-marquee:hover {
+.animate-smp-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: smp-marquee-reverse 42s linear infinite;
+}
+
+.animate-smp-marquee:hover,
+.animate-smp-marquee-reverse:hover {
   animation-play-state: paused;
 }
 
@@ -61,26 +119,10 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-smp-marquee {
+  .animate-smp-marquee,
+  .animate-smp-marquee-reverse {
     animation: none;
   }
-}
-
-/* Custom Swiper subtle styling */
-.swiper-pagination-bullet {
-  background: #d4d4d8 !important;
-  opacity: 1 !important;
-}
-.swiper-pagination-bullet-active {
-  background: #d92323 !important;
-  width: 24px !important;
-  border-radius: 9999px !important;
-}
-section:first-child .swiper-pagination-bullet {
-  background: rgba(255, 255, 255, 0.6) !important;
-}
-section:first-child .swiper-pagination-bullet-active {
-  background: #d92323 !important;
 }
 
 /* Print invoice styles */

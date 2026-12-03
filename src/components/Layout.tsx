@@ -7,10 +7,12 @@ import {
   MapPin,
   Menu,
   Minus,
+  Moon,
   Phone,
   Plus,
   Search,
   ShoppingBag,
+  Sun,
   Trash2,
   X,
   AlertCircle,
@@ -114,6 +116,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     toast,
     formatPrice,
     showToast,
+    theme,
+    toggleTheme,
   } = useStore();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -125,6 +129,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const glowRef = useRef<HTMLDivElement>(null);
+  const lightningCanvasRef = useRef<HTMLCanvasElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -147,23 +152,96 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Subtle cursor ambient lighting effect on desktop (respects reduced motion)
+  // Desktop cursor lightning trail + ambient glow (respects touch & reduced motion)
   useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       return;
     }
-    let raf = 0;
-    const onMove = (e: MouseEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        if (glowRef.current) {
-          glowRef.current.style.background = `radial-gradient(480px circle at ${e.clientX}px ${e.clientY}px, rgba(217, 35, 35, 0.045), transparent 65%)`;
-        }
-      });
+
+    const canvas = lightningCanvasRef.current;
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    if (canvas) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    const onResize = () => {
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
     };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    const trail: Array<{ x: number; y: number; jx: number; jy: number; life: number }> = [];
+    let raf = 0;
+
+    const onMove = (e: MouseEvent) => {
+      if (glowRef.current) {
+        glowRef.current.style.background = `radial-gradient(280px circle at ${e.clientX}px ${e.clientY}px, rgba(217, 35, 35, 0.13), transparent 70%)`;
+      }
+      trail.push({
+        x: e.clientX,
+        y: e.clientY,
+        jx: (Math.random() - 0.5) * 6,
+        jy: (Math.random() - 0.5) * 6,
+        life: 1,
+      });
+      if (trail.length > 22) trail.shift();
+    };
+
+    const drawLightning = () => {
+      if (ctx && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = trail.length - 1; i >= 0; i--) {
+          trail[i].life -= 0.055;
+          if (trail[i].life <= 0) {
+            trail.splice(i, 1);
+          }
+        }
+
+        if (trail.length > 1) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const alpha = Math.max(0, Math.min(1, p1.life));
+
+            // Outer electric red aura
+            ctx.beginPath();
+            ctx.moveTo(p0.x + p0.jx * (1 - p0.life), p0.y + p0.jy * (1 - p0.life));
+            ctx.lineTo(p1.x + p1.jx * (1 - p1.life), p1.y + p1.jy * (1 - p1.life));
+            ctx.strokeStyle = `rgba(217, 35, 35, ${alpha * 0.65})`;
+            ctx.lineWidth = 3.5 * alpha + 0.5;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#ef4444';
+            ctx.stroke();
+
+            // Bright electric core bolt
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `rgba(255, 220, 220, ${alpha * 0.85})`;
+            ctx.lineWidth = 1.2 * alpha;
+            ctx.shadowBlur = 0;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+      raf = requestAnimationFrame(drawLightning);
+    };
+
     window.addEventListener('mousemove', onMove, { passive: true });
+    raf = requestAnimationFrame(drawLightning);
     return () => {
       window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('resize', onResize);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -241,9 +319,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-zinc-900 relative">
-      {/* Subtle Ambient Cursor Light */}
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0a0a0b] text-zinc-900 dark:text-zinc-100 relative transition-colors duration-200">
+      {/* Ambient Cursor Glow & Electric Lightning Trail */}
       <div ref={glowRef} className="pointer-events-none fixed inset-0 z-30 hidden lg:block transition-opacity duration-300" aria-hidden="true" />
+      <canvas ref={lightningCanvasRef} className="pointer-events-none fixed inset-0 z-30 hidden lg:block" aria-hidden="true" />
 
       {/* Scroll Progress Indicator */}
       <div
@@ -273,20 +352,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Header — Non-Fixed (Natural Scroll), Clean 3-Zone Layout, Prominent Logo ONLY */}
-      <header className="relative z-40 bg-white border-b border-zinc-200 no-print">
+      <header className="relative z-40 bg-white dark:bg-[#0d0d0f] border-b border-zinc-200 dark:border-zinc-800/80 no-print transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Prominent Logo (No business name text beside it) */}
           <Link to="/" className="shrink-0 flex items-center focus-visible:outline-2 focus-visible:outline-[#d92323] rounded">
             <img
               src={settings.logo}
               alt={settings.siteName}
-              className="h-11 sm:h-14 w-auto object-contain"
+              className="h-12 sm:h-15 w-auto object-contain rounded-md"
               referrerPolicy="no-referrer"
             />
           </Link>
 
           {/* Zone 2: Clean Single-Line Nav Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-zinc-700">
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
             {[
               { to: '/', label: 'Home' },
               { to: '/shop', label: 'Shop' },
@@ -301,8 +380,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 className={({ isActive }) =>
                   `whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                     isActive
-                      ? 'border-[#d92323] text-[#d92323] font-semibold'
-                      : 'border-transparent hover:text-[#d92323]'
+                      ? 'border-[#d92323] text-[#d92323]'
+                      : 'border-transparent hover:text-[#d92323] dark:hover:text-white'
                   }`
                 }
               >
@@ -311,22 +390,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Zone 3: Compact Search + Clean Icon Cart + Mobile Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Zone 3: Search + Theme Toggle + Cart + WhatsApp + Mobile Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search parts"
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-zinc-700 hover:bg-zinc-100 hover:text-[#d92323] transition-colors cursor-pointer"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-[#d92323] transition-colors cursor-pointer"
             >
               <Search className="w-5 h-5" />
             </button>
 
             <button
               type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-[#d92323] transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setCartDrawerOpen(true)}
               aria-label="Open shopping cart"
-              className="relative w-10 h-10 sm:w-auto sm:px-3.5 rounded-lg flex items-center justify-center gap-2 text-zinc-800 hover:bg-zinc-100 hover:text-[#d92323] sm:border sm:border-zinc-200 transition-colors text-sm font-semibold cursor-pointer whitespace-nowrap"
+              className="relative w-9 h-9 sm:w-auto sm:px-3 sm:h-10 rounded-lg flex items-center justify-center gap-2 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-[#d92323] sm:border sm:border-zinc-200 dark:sm:border-zinc-700 transition-colors text-sm font-semibold cursor-pointer whitespace-nowrap"
             >
               <ShoppingBag className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" />
               <span className="hidden sm:inline">Cart</span>
@@ -335,11 +424,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </span>
             </button>
 
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-[#d92323] hover:bg-[#b91c1c] text-white text-xs font-bold transition-colors whitespace-nowrap"
+            >
+              <WhatsAppLogo className="w-4 h-4" />
+              <span>WhatsApp</span>
+            </a>
+
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center text-zinc-800 hover:bg-zinc-100 cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -363,21 +462,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <WhatsAppLogo className="w-6 h-6" />
       </a>
 
-      {/* Clean Pure WHITE Theme Footer — Large Prominent Logo with NO business name text beside or below */}
-      <footer className="bg-white border-t-2 border-[#d92323] text-zinc-700 no-print">
+      {/* Clean White Footer (Dark-Theme Adaptive) — Large Prominent Logo ONLY */}
+      <footer className="bg-white dark:bg-[#0d0d0f] border-t-2 border-[#d92323] text-zinc-700 dark:text-zinc-300 no-print transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-zinc-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-zinc-200 dark:border-zinc-800">
             {/* Brand Logo & Intro */}
             <div className="lg:col-span-4 space-y-5">
               <Link to="/" className="inline-block">
                 <img
                   src={settings.logo}
                   alt={settings.siteName}
-                  className="h-16 sm:h-20 w-auto object-contain"
+                  className="h-16 sm:h-20 w-auto object-contain rounded-lg"
                   referrerPolicy="no-referrer"
                 />
               </Link>
-              <p className="text-sm text-zinc-600 leading-relaxed max-w-xs">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xs">
                 Genuine body parts, engine components, suspension kits, service parts, and OEM filters delivered Cash on Delivery across Pakistan.
               </p>
               <div className="flex items-center gap-2 text-xs font-semibold text-[#d92323]">
@@ -389,10 +488,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Categories Column */}
             <div className="lg:col-span-2 space-y-4">
-              <h3 className="font-display text-lg font-bold tracking-wide text-zinc-950 uppercase">
+              <h3 className="font-display text-lg font-bold tracking-wide text-zinc-950 dark:text-white uppercase">
                 Spare Parts
               </h3>
-              <ul className="space-y-2.5 text-sm text-zinc-600">
+              <ul className="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-400">
                 {categories.map((cat) => (
                   <li key={cat.id}>
                     <Link to={`/category/${cat.slug}`} className="hover:text-[#d92323] transition-colors">
@@ -401,7 +500,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </li>
                 ))}
                 <li>
-                  <Link to="/products" className="hover:text-[#d92323] font-semibold text-zinc-900 transition-colors">
+                  <Link to="/products" className="hover:text-[#d92323] font-semibold text-zinc-900 dark:text-zinc-200 transition-colors">
                     All Spare Parts
                   </Link>
                 </li>
@@ -410,10 +509,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Quick Links & Policies */}
             <div className="lg:col-span-3 space-y-4">
-              <h3 className="font-display text-lg font-bold tracking-wide text-zinc-950 uppercase">
+              <h3 className="font-display text-lg font-bold tracking-wide text-zinc-950 dark:text-white uppercase">
                 Customer Care
               </h3>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-zinc-600">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-zinc-600 dark:text-zinc-400">
                 <Link to="/about" className="hover:text-[#d92323] transition-colors">About Us</Link>
                 <Link to="/privacy-policy" className="hover:text-[#d92323] transition-colors">Privacy Policy</Link>
                 <Link to="/contact" className="hover:text-[#d92323] transition-colors">Contact Us</Link>
@@ -427,17 +526,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Contact & Newsletter */}
             <div className="lg:col-span-3 space-y-4">
-              <h3 className="font-display text-lg font-bold tracking-wide text-zinc-950 uppercase">
-                Sukkur Showroom
+              <h3 className="font-display text-lg font-bold tracking-wide text-zinc-950 dark:text-white uppercase">
+                Sukkur Store
               </h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-600">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-[#d92323] shrink-0 mt-0.5" />
                   <span>{settings.address}</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-[#d92323] shrink-0" />
-                  <a href={`tel:${settings.phone}`} className="hover:text-[#d92323] tabular-nums font-medium text-zinc-900">
+                  <a href={`tel:${settings.phone}`} className="hover:text-[#d92323] tabular-nums font-medium text-zinc-900 dark:text-zinc-100">
                     {settings.phone} / {settings.secondaryPhone}
                   </a>
                 </li>
@@ -456,7 +555,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   value={footerEmail}
                   onChange={(e) => setFooterEmail(e.target.value)}
                   placeholder="Email for restock alerts"
-                  className="flex-1 min-w-0 px-3 py-2 text-xs bg-[#f8f9fa] border border-zinc-300 rounded-lg focus:outline-none focus:border-[#d92323]"
+                  className="flex-1 min-w-0 px-3 py-2 text-xs bg-[#f8f9fa] dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 dark:text-white rounded-lg focus:outline-none focus:border-[#d92323]"
                 />
                 <button
                   type="submit"
@@ -469,7 +568,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
             <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
             <div className="flex items-center gap-4">
               <Link to="/track-order" className="hover:text-[#d92323] font-medium">Order Tracking</Link>
@@ -491,27 +590,27 @@ export function Layout({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/40"
+              className="fixed inset-0 bg-black/50"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-2xl p-5 flex flex-col z-50"
+              className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#111114] shadow-2xl p-5 flex flex-col z-50"
             >
-              <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
-                <img src={settings.logo} alt={settings.siteName} className="h-11 w-auto object-contain" />
+              <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+                <img src={settings.logo} alt={settings.siteName} className="h-12 w-auto object-contain rounded" />
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close menu"
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-600 hover:bg-zinc-100"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <nav className="flex flex-col gap-1 py-4 text-sm font-medium">
+              <nav className="flex flex-col gap-1 py-4 text-sm font-semibold">
                 {[
                   { to: '/', label: 'Home' },
                   { to: '/shop', label: 'Shop All Parts' },
@@ -526,7 +625,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     to={link.to}
                     className={({ isActive }) =>
                       `px-3 py-2.5 rounded-lg transition-colors ${
-                        isActive ? 'bg-red-50 text-[#d92323] font-semibold' : 'text-zinc-800 hover:bg-zinc-100'
+                        isActive
+                          ? 'bg-red-50 dark:bg-red-950/40 text-[#d92323]'
+                          : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                       }`
                     }
                   >
@@ -534,9 +635,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   </NavLink>
                 ))}
               </nav>
-              <div className="mt-auto pt-4 border-t border-zinc-200 space-y-3">
+
+              <div className="mt-auto pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="w-full px-3 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 flex items-center justify-between text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                >
+                  <span>{theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}</span>
+                  {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                </button>
                 <BrandSocialIcons />
-                <p className="text-xs text-zinc-500">{settings.phone}</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                  {settings.phone} · {settings.secondaryPhone}
+                </p>
               </div>
             </motion.aside>
           </div>
@@ -552,13 +664,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSearchOpen(false)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             />
             <motion.div
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
-              className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden z-10"
+              className="relative w-full max-w-2xl bg-white dark:bg-[#141417] rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden z-10"
             >
               <form
                 onSubmit={(e) => {
@@ -568,7 +680,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     setSearchOpen(false);
                   }
                 }}
-                className="flex items-center gap-3 px-4 py-3 border-b border-zinc-200"
+                className="flex items-center gap-3 px-4 py-3 border-b border-zinc-200 dark:border-zinc-800"
               >
                 <Search className="w-5 h-5 text-zinc-400 shrink-0" />
                 <input
@@ -577,13 +689,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search part name, SKU, or vehicle brand (Changan, MG, FAW, KIA)..."
-                  className="flex-1 text-sm sm:text-base focus:outline-none"
+                  className="flex-1 text-sm sm:text-base bg-transparent dark:text-white focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
                   aria-label="Close search"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -599,20 +711,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     key={item.id}
                     to={`/product/${item.slug}`}
                     onClick={() => setSearchOpen(false)}
-                    className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-zinc-50 transition-colors"
+                    className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors"
                   >
                     <img
-                      src={item.images[0] || '/assets/brand/logo.jpg'}
+                      src={
+                        item.images[0] ||
+                        'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png'
+                      }
                       alt={item.name}
                       className="w-12 h-12 rounded-lg object-cover bg-zinc-100 shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-zinc-900 truncate">{item.name}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{item.name}</p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         {item.brand} · {item.sku}
                       </p>
                     </div>
-                    <span className="text-sm font-bold text-zinc-950 tabular-nums">
+                    <span className="text-sm font-bold text-zinc-950 dark:text-white tabular-nums">
                       {formatPrice(item.sale_price ?? item.price)}
                     </span>
                   </Link>
@@ -624,7 +739,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
                       setSearchOpen(false);
                     }}
-                    className="w-full mt-2 py-2.5 text-xs font-semibold text-[#d92323] hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    className="w-full mt-2 py-2.5 text-xs font-semibold text-[#d92323] hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer"
                   >
                     View all results for "{searchQuery}" →
                   </button>
@@ -644,25 +759,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setCartDrawerOpen(false)}
-              className="fixed inset-0 bg-black/45"
+              className="fixed inset-0 bg-black/50"
             />
             <motion.aside
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col z-50"
+              className="fixed inset-y-0 right-0 w-full max-w-md bg-white dark:bg-[#111114] shadow-2xl flex flex-col z-50"
             >
-              <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+              <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="w-5 h-5 text-[#d92323]" />
-                  <h2 className="text-base font-bold text-zinc-950">Your Parts Cart ({cartCount})</h2>
+                  <h2 className="text-base font-bold text-zinc-950 dark:text-white">Your Parts Cart ({cartCount})</h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setCartDrawerOpen(false)}
                   aria-label="Close cart"
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -671,15 +786,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <div className="flex-1 overflow-y-auto p-5 space-y-4">
                 {cart.length === 0 ? (
                   <div className="text-center py-14 space-y-3">
-                    <ShoppingBag className="w-10 h-10 text-zinc-300 mx-auto" />
-                    <p className="text-sm font-medium text-zinc-700">Your cart is empty</p>
+                    <ShoppingBag className="w-10 h-10 text-zinc-300 dark:text-zinc-600 mx-auto" />
+                    <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Your cart is empty</p>
                     <button
                       type="button"
                       onClick={() => {
                         setCartDrawerOpen(false);
                         navigate('/shop');
                       }}
-                      className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-[#d92323] transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-[#d92323] text-white text-xs font-semibold hover:bg-[#d92323] transition-colors cursor-pointer"
                     >
                       Browse Spare Parts
                     </button>
@@ -688,7 +803,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   cart.map((item) => (
                     <div
                       key={`${item.productId}-${item.size}-${item.color}`}
-                      className="flex gap-3 pb-4 border-b border-zinc-100"
+                      className="flex gap-3 pb-4 border-b border-zinc-100 dark:border-zinc-800"
                     >
                       <img
                         src={item.image}
@@ -699,19 +814,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         <Link
                           to={`/product/${item.slug}`}
                           onClick={() => setCartDrawerOpen(false)}
-                          className="text-sm font-semibold text-zinc-900 hover:text-[#d92323] line-clamp-1"
+                          className="text-sm font-semibold text-zinc-900 dark:text-white hover:text-[#d92323] line-clamp-1"
                         >
                           {item.name}
                         </Link>
-                        <p className="text-xs text-zinc-500 mt-0.5">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                           {item.size} · {item.color}
                         </p>
                         <div className="mt-2 flex items-center justify-between">
-                          <div className="flex items-center border border-zinc-200 rounded-lg">
+                          <div className="flex items-center border border-zinc-200 dark:border-zinc-700 rounded-lg">
                             <button
                               type="button"
                               onClick={() => updateCartQty(item.productId, item.size, item.color, item.quantity - 1)}
-                              className="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                              className="w-7 h-7 flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                               aria-label="Decrease quantity"
                             >
                               <Minus className="w-3.5 h-3.5" />
@@ -720,14 +835,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
                             <button
                               type="button"
                               onClick={() => updateCartQty(item.productId, item.size, item.color, item.quantity + 1)}
-                              className="w-7 h-7 flex items-center justify-center text-zinc-600 hover:bg-zinc-100 cursor-pointer"
+                              className="w-7 h-7 flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                               aria-label="Increase quantity"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-zinc-950 tabular-nums">
+                            <span className="text-sm font-bold text-zinc-950 dark:text-white tabular-nums">
                               {formatPrice(item.price * item.quantity)}
                             </span>
                             <button
@@ -747,19 +862,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
 
               {cart.length > 0 && (
-                <div className="p-5 border-t border-zinc-200 bg-zinc-50 space-y-3">
+                <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181c] space-y-3">
                   <div className="space-y-1.5 text-sm">
-                    <div className="flex justify-between text-zinc-600">
+                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
                       <span>Subtotal</span>
-                      <span className="font-semibold text-zinc-900 tabular-nums">{formatPrice(cartSubtotal)}</span>
+                      <span className="font-semibold text-zinc-900 dark:text-white tabular-nums">{formatPrice(cartSubtotal)}</span>
                     </div>
-                    <div className="flex justify-between text-zinc-600">
+                    <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
                       <span>Shipping (COD)</span>
-                      <span className="font-semibold text-zinc-900 tabular-nums">
+                      <span className="font-semibold text-zinc-900 dark:text-white tabular-nums">
                         {shippingFee === 0 ? 'Free' : formatPrice(shippingFee)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-base font-bold text-zinc-950 pt-2 border-t border-zinc-200">
+                    <div className="flex justify-between text-base font-bold text-zinc-950 dark:text-white pt-2 border-t border-zinc-200 dark:border-zinc-700">
                       <span>Total</span>
                       <span className="tabular-nums">{formatPrice(cartTotal)}</span>
                     </div>
@@ -768,7 +883,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <Link
                       to="/cart"
                       onClick={() => setCartDrawerOpen(false)}
-                      className="py-2.5 px-3 rounded-lg border border-zinc-300 bg-white text-center text-xs font-semibold text-zinc-900 hover:bg-zinc-100 transition-colors"
+                      className="py-2.5 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center text-xs font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                     >
                       View Full Cart
                     </Link>
@@ -797,39 +912,42 @@ export function Layout({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setQuickViewProduct(null)}
-              className="fixed inset-0 bg-black/50"
+              className="fixed inset-0 bg-black/55"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden z-10 grid sm:grid-cols-2"
+              className="relative bg-white dark:bg-[#141417] rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden z-10 grid sm:grid-cols-2 border border-zinc-200 dark:border-zinc-800"
             >
               <button
                 type="button"
                 onClick={() => setQuickViewProduct(null)}
                 aria-label="Close quick view"
-                className="absolute top-3 right-3 z-20 w-8 h-8 rounded-lg bg-white/90 border border-zinc-200 flex items-center justify-center text-zinc-700 hover:text-zinc-950 cursor-pointer"
+                className="absolute top-3 right-3 z-20 w-8 h-8 rounded-lg bg-white/95 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="aspect-[4/3] sm:aspect-auto bg-zinc-100">
+              <div className="aspect-[4/3] sm:aspect-auto bg-zinc-100 dark:bg-zinc-900">
                 <img
-                  src={quickViewProduct.images[0] || '/assets/brand/logo.jpg'}
+                  src={
+                    quickViewProduct.images[0] ||
+                    'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png'
+                  }
                   alt={quickViewProduct.name}
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="p-6 flex flex-col justify-between space-y-4">
                 <div>
-                  <p className="text-xs text-zinc-500 font-medium">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
                     {quickViewProduct.brand} · {quickViewProduct.sku}
                   </p>
-                  <h3 className="text-lg font-bold text-zinc-950 mt-1">{quickViewProduct.name}</h3>
+                  <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-white mt-1">{quickViewProduct.name}</h3>
                   <p className="text-lg font-bold text-[#d92323] mt-2 tabular-nums">
                     {formatPrice(quickViewProduct.sale_price ?? quickViewProduct.price)}
                   </p>
-                  <p className="text-xs text-zinc-600 mt-2 leading-relaxed">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed">
                     {quickViewProduct.short_description}
                   </p>
                 </div>
@@ -848,7 +966,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <Link
                     to={`/product/${quickViewProduct.slug}`}
                     onClick={() => setQuickViewProduct(null)}
-                    className="w-full py-2.5 px-4 rounded-lg border border-zinc-200 text-center text-xs font-semibold text-zinc-800 hover:bg-zinc-50 transition-colors"
+                    className="w-full py-2.5 px-4 rounded-lg border border-zinc-200 dark:border-zinc-700 text-center text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
                   >
                     View Full Details
                   </Link>

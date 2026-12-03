@@ -723,7 +723,10 @@ export function AdminDashboardPage() {
                           </td>
                           <td className="p-3 flex items-center gap-2.5 min-w-[220px]">
                             <img
-                              src={p.images[0] || '/assets/brand/logo.jpg'}
+                              src={
+                                p.images[0] ||
+                                'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png'
+                              }
                               alt={p.name}
                               className="w-10 h-10 rounded-lg object-cover bg-zinc-100 shrink-0"
                             />
@@ -807,7 +810,10 @@ export function AdminDashboardPage() {
                   {categories.map((cat) => (
                     <div key={cat.id} className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
                       <img
-                        src={cat.image || '/assets/brand/logo.jpg'}
+                        src={
+                          cat.image ||
+                          'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png'
+                        }
                         alt={cat.name}
                         className="w-full h-36 object-cover bg-zinc-100"
                       />

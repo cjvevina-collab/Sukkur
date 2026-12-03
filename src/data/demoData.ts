@@ -9,19 +9,71 @@ import type {
   Testimonial,
 } from '../types';
 
+export interface BrandLogoItem {
+  name: string;
+  logo: string;
+}
+
+export const BRAND_LOGOS: BrandLogoItem[] = [
+  { name: 'Mercedes-Benz', logo: 'https://api.kaar4u.com/storage/makes/rQRianvydE5PjAGJIxDJ8AwaPG7buDqNSQj5tavW.png' },
+  { name: 'BMW', logo: 'https://api.kaar4u.com/storage/makes/HUNT6qgDd2Fj68RXpyGadq5XcJnBkZpoKqxGxZ5d.png' },
+  { name: 'Audi', logo: 'https://api.kaar4u.com/storage/makes/NN2H7Z5mZrPDvXprNrM1okgBB2cDMqHx7rI0vLcV.png' },
+  { name: 'MINI', logo: 'https://api.kaar4u.com/storage/makes/y7is0TPzLGaVDWa42oGGo3BXonllha1G24FgyWrZ.jpg' },
+  { name: 'Peugeot', logo: 'https://api.kaar4u.com/storage/makes/KzK4naRPL9ZyK3Y7N9m33MlhkonXiXmMST315fuU.png' },
+  { name: 'Toyota', logo: 'https://api.kaar4u.com/storage/makes/4SOKpNrcqLBBN1yBaegDEydG5lKMOHkKgXnjQSfS.png' },
+  { name: 'Honda', logo: 'https://api.kaar4u.com/storage/makes/ylWG7ie78ATo0DYEKxGKfSeF67i40PTVt1Kvi9gZ.png' },
+  { name: 'Suzuki', logo: 'https://api.kaar4u.com/storage/makes/9L5xL00Sj082gmCyAy9QiEGS6ONDHWuoXa0QQQJb.png' },
+  { name: 'KIA', logo: 'https://api.kaar4u.com/storage/makes/9emVLGiAmKHIIYyYE5p51EQd6avneyjsFRE3uuDo.png' },
+  { name: 'Hyundai', logo: 'https://api.kaar4u.com/storage/makes/9W2zKSHGRtJk1bIRQ749p3FEYz3Wz6tGZ2gr6ahv.png' },
+  { name: 'MG', logo: 'https://api.kaar4u.com/storage/makes/G33DbOiz9k8diYWDGzPQTfjcpL3MDOfMCmGUo29E.png' },
+  { name: 'Haval', logo: 'https://api.kaar4u.com/storage/makes/9jGb7iuKCgfDDZK9reA2DQsDeUsaYH2MngVKvGrB.png' },
+  { name: 'Changan', logo: 'https://api.kaar4u.com/storage/makes/tMysoewP110WQpKVyE4f9nJTXskZ3yO1n8Ul4v6N.png' },
+  { name: 'BYD', logo: 'https://api.kaar4u.com/storage/makes/u86t56jdAl71DlcM5ixYLCmkoHNf6nUR6Vd3wWNe.png' },
+  { name: 'Nissan', logo: 'https://api.kaar4u.com/storage/makes/N4d8IBFGYcXUMVu4QxvPBxuFSnsanzvV3XIw0pJn.png' },
+  { name: 'Mitsubishi', logo: 'https://api.kaar4u.com/storage/makes/LvHGU1tsWpesmYmYUy3tVYFWa04zLNt7fm5piOQf.png' },
+  { name: 'Chery', logo: 'https://api.kaar4u.com/storage/makes/tvwe3Q0pczzPLM8WmGT4h7fKmSgqSioqLnGoyerC.png' },
+  { name: 'Daihatsu', logo: 'https://api.kaar4u.com/storage/makes/YjkwqRY3Y4Dy0XAB3a4Om9ZlkpX8pB7kg2xtExCB.png' },
+  { name: 'Deepal', logo: 'https://api.kaar4u.com/storage/makes/69K6Q9gaJuzNfC8w9EzZBjDlrQpqaZdAs7feO7jL.png' },
+  { name: 'JAC', logo: 'https://api.kaar4u.com/storage/makes/JdzRXPFgdq9YkdrVWZOjRlhSv5sscyJlivYQGW78.png' },
+  { name: 'Alektra', logo: 'https://api.kaar4u.com/storage/makes/S0wrCyigOAZ6nLkeHEQ7F6Z8oisz0OatUXKKXQQx.png' },
+  { name: 'Avatr', logo: 'https://api.kaar4u.com/storage/makes/1Pomh2099HEBlkes0wQiGJr7LKStD20KYdXXN3rQ.png' },
+  { name: 'BAIC', logo: 'https://api.kaar4u.com/storage/makes/qkYb2Yj6bVHUj1SYe42ihphmlXf192HUAkaJ3EiF.png' },
+  { name: 'BAW', logo: 'https://api.kaar4u.com/storage/makes/GGPi7phucfsNqDHnoxBUlDh34UkOpZCrReamPG4d.png' },
+  { name: 'Dongfeng', logo: 'https://api.kaar4u.com/storage/makes/6FWKvbp75oagOMjGRvaUV8BvzBpVqLZqxMCieU83.png' },
+  { name: 'Forthing', logo: 'https://api.kaar4u.com/storage/makes/BZnEppPdPLKLI7spWuxTaNQHeIvz6cLje7rwfVX5.png' },
+  { name: 'GUGO', logo: 'https://api.kaar4u.com/storage/makes/4iudSc7XaPdveWGQa8cI0QPGDOJKgdbhczlryPaU.png' },
+  { name: 'Honri', logo: 'https://api.kaar4u.com/storage/makes/akbE44VJWZ4oW3WaO4zZK94Cn7s4RueX4ds5i4ZQ.png' },
+  { name: 'Inverex', logo: 'https://api.kaar4u.com/storage/makes/5AXw9QTes9JC1el60UcaAR9LFPCtqm9fwjp5q7qq.png' },
+  { name: 'Isuzu', logo: 'https://api.kaar4u.com/storage/makes/z3se2k33dPLTjFJqgqu8k86fHzStNRYUJzjHTqum.png' },
+  { name: 'Jaecoo', logo: 'https://api.kaar4u.com/storage/makes/FDyZbpYT8JQ8pnS219Z4nitftrdbECPqafqXtmg0.png' },
+  { name: 'Jetour', logo: 'https://api.kaar4u.com/storage/makes/AOf6SHGqwLLBYS1Tfvs48nOohyNaZvaksIqMlUN8.png' },
+  { name: 'JMEV', logo: 'https://api.kaar4u.com/storage/makes/neU9z4h03cXL4ODdKSQoXxdJI6ELFk2j2VH429Ip.png' },
+  { name: 'JW Forland', logo: 'https://api.kaar4u.com/storage/makes/azG6OlwwmRNowqzCvSAsedEKgddd1MxgjyNKoXw5.png' },
+  { name: 'Mushtaq', logo: 'https://api.kaar4u.com/storage/makes/rbvp43b6AgFnwoMrIrHHocDT9GL52mbGKFLbhJxU.jpg' },
+  { name: 'Nora', logo: 'https://api.kaar4u.com/storage/makes/KynHJXp7f0Bg4JVCR75GpPh6hJpBym53YHZ0Baxi.png' },
+  { name: 'Omoda', logo: 'https://api.kaar4u.com/storage/makes/EB1p5Ai2pgZpdca2eo2Z5VgvAKqCjgb6UBigb5uH.png' },
+  { name: 'ORA', logo: 'https://api.kaar4u.com/storage/makes/bKj6vdT2p4U3SqcrBpDvyEPGogpApYBNxcJo0Kst.png' },
+  { name: 'Prince', logo: 'https://api.kaar4u.com/storage/makes/zBU50UsHj8NKNTKc4Ob0cEq83ylesreLBHSHonrM.png' },
+  { name: 'Riddara', logo: 'https://api.kaar4u.com/storage/makes/ZSaWgwsoM2hlIMyhVizmxfZE9h55KQZJq8MISGcn.webp' },
+  { name: 'Seres', logo: 'https://api.kaar4u.com/storage/makes/YljyEkPz2HFveblmighnC905ksDnLe5BmMfl1Wtj.png' },
+  { name: 'Tank', logo: 'https://api.kaar4u.com/storage/makes/jnxKy9DFxqnjNdYNpj1UCtmia4G0rpwkVZgS89W7.png' },
+  { name: 'Xpeng', logo: 'https://api.kaar4u.com/storage/makes/bILdoNC6uwCyaxSwn28paGKdxe1TbmXNeIOJ2t8p.png' },
+  { name: 'Zeekr', logo: 'https://api.kaar4u.com/storage/makes/JIVjdBNJ0UqVwQSueGyTUtqmA1bsPX1wz3hymbTV.jpg' },
+];
+
 export const DEMO_SETTINGS: SiteSettings = {
   siteName: "Sukkur Motor's Point",
   tagline: 'Care for car',
-  logo: '/assets/brand/logo.jpg',
-  favicon: '/assets/brand/logo.jpg',
+  logo: 'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png',
+  favicon: 'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png',
   primaryColor: '#d92323',
   accentColor: '#141416',
   phone: '0334-9310999',
-  secondaryPhone: '0314-7130005',
+  secondaryPhone: '0333-7140838',
   whatsapp: '03349310999',
   email: 'sukkurmotorspoint@gmail.com',
   address:
-    'Denter Painter Market Street No 2, Near Magsi CNG Station, New Bus Stand Main Shikarpur Road, Sukkur',
+    'Street No 2 Near Magsi CNG Station Denter Painter Market Bus Stand Shikarpur Road Sukkur',
   businessHours: 'Mon – Sat: 9:00 AM – 8:30 PM | Sun: By Appointment',
   facebookUrl: 'https://www.facebook.com/ashfaque.ahmed.1088',
   instagramUrl: '',
@@ -34,14 +86,14 @@ export const DEMO_SETTINGS: SiteSettings = {
   lowStockThreshold: 5,
   maintenanceMode: false,
   announcementText:
-    'Cash on Delivery Across Pakistan  •  Genuine Parts for Changan, FAW, MG, Proton, Prince, KIA, JAC & Haval  •  Denting, Painting & Mechanical Workshop in Sukkur  •  WhatsApp Order Desk: 0334-9310999',
-  aboutTitle: "Sukkur's Trusted Hub for Genuine Chinese & Modern Auto Parts",
+    'Cash on Delivery Across Pakistan  •  Genuine Spare Parts for 40+ Car Brands  •  WhatsApp: 0334-9310999  •  Call: 0333-7140838',
+  aboutTitle: "Sukkur's Trusted Store for Genuine & OEM Auto Spare Parts",
   aboutBody:
-    "Located at Denter Painter Market Street No 2 near New Bus Stand Sukkur, Sukkur Motor's Point supplies genuine body panels, engine assemblies, suspension kits, service parts, and OEM filters across Sindh and nationwide via Cash on Delivery. Alongside retail & wholesale parts supply, our dedicated denting, painting, and mechanical workshop handles complete accident repairs and insurance claims.",
+    "Located at Street No 2 Near Magsi CNG Station Denter Painter Market Bus Stand Shikarpur Road Sukkur, Sukkur Motor's Point supplies 100% genuine body parts, engine components, suspension assemblies, service parts, filters, and electrical parts across Pakistan via Cash on Delivery.",
   aboutImage: '/src/assets/images/about_parts_warehouse_1796146239315.jpg',
-  workshopTitle: 'Denting, Painting, Mechanical Workshop & Insurance Claims',
+  workshopTitle: 'Nationwide Cash on Delivery & Fitment Verification',
   workshopBody:
-    'From precision chassis alignment and factory-grade paint booths to complete insurance claim assistance for Changan, FAW, MG, KIA, and Proton vehicles—every repair is backed by authentic parts directly from our inventory.',
+    'Every part is checked against your vehicle model and chassis number before dispatch—packed safely in Sukkur and delivered straight to your doorstep across Sindh and nationwide.',
   privacyPolicy:
     "Sukkur Motor's Point respects your privacy. Customer names, phone numbers, and delivery addresses collected during Cash on Delivery checkout or contact inquiries are used strictly to process, dispatch, and verify orders across Pakistan. We never sell or share customer details with unrelated third parties.",
   termsConditions:
@@ -103,6 +155,16 @@ export const DEMO_CATEGORIES: Category[] = [
     is_visible: true,
     product_count: 2,
   },
+  {
+    id: 6,
+    name: 'Electrical Parts',
+    slug: 'electrical-parts',
+    description: 'Alternators, starter motors, O2 sensors, relays, switches, and harnesses.',
+    image: '/src/assets/images/prod_windshield_mirrors_1796148182737.jpg',
+    sort_order: 6,
+    is_visible: true,
+    product_count: 1,
+  },
 ];
 
 export const DEMO_BANNERS: Banner[] = [
@@ -141,12 +203,12 @@ export const DEMO_BANNERS: Banner[] = [
   },
   {
     id: 4,
-    title: 'Denting, Painting, Mechanical Bay & Insurance Claims',
+    title: 'Genuine Periodic Service Kits & OEM Oil, Air & Cabin Filters',
     subtitle:
-      'Complete accident repair, paint booth care, and genuine spare parts installation in Sukkur.',
-    cta_text: 'Visit Workshop',
-    cta_link: '/about',
-    image: '/src/assets/images/banner_workshop_care_1796148182348.jpg',
+      'Keep every drive smooth with authentic filters, ceramic brake pads, and maintenance bundles.',
+    cta_text: 'Shop Filters',
+    cta_link: '/category/filters',
+    image: '/src/assets/images/hero_autoparts_workshop_1796146237892.jpg',
     sort_order: 4,
     is_active: true,
   },
@@ -556,6 +618,37 @@ export const DEMO_PRODUCTS: Product[] = [
     created_at: '2026-11-13T10:00:00Z',
     updated_at: '2026-11-13T10:00:00Z',
   },
+  {
+    id: 14,
+    name: 'Changan Alsvin & MG Alternator & Oxygen Sensor Assembly',
+    slug: 'changan-alsvin-mg-alternator-sensor-assembly',
+    sku: 'SMP-ELC-601',
+    category_id: 6,
+    category_name: 'Electrical Parts',
+    category_slug: 'electrical-parts',
+    brand: 'Changan',
+    price: 22500,
+    sale_price: 19900,
+    stock_qty: 9,
+    stock_status: 'In Stock',
+    short_description: 'OEM high-output alternator & factory-calibrated O2 sensor assembly.',
+    description:
+      'Genuine electrical charging and EFI sensor replacement unit tested for stable voltage output across Changan Alsvin, MG HS, and modern EFI engines.',
+    images: [
+      '/src/assets/images/prod_windshield_mirrors_1796148182737.jpg',
+      '/src/assets/images/cat_engine_parts_1796146237639.jpg',
+    ],
+    sizes: ['Changan Alsvin 1.5L', 'MG HS 1.5T', 'KIA Sportage'],
+    colors: ['OEM Factory Spec'],
+    tags: ['Electrical Parts', 'Alternator', 'Sensor', 'Changan', 'MG'],
+    badge: 'New',
+    is_featured: true,
+    is_new_arrival: true,
+    is_best_seller: false,
+    is_published: true,
+    created_at: '2026-11-14T10:00:00Z',
+    updated_at: '2026-11-14T10:00:00Z',
+  },
 ];
 
 export const DEMO_TESTIMONIALS: Testimonial[] = [
@@ -621,9 +714,9 @@ export const DEMO_FAQS: FaqItem[] = [
   },
   {
     id: 4,
-    question: 'Do you also offer denting, painting, and insurance claim repairs?',
+    question: 'What is your return and exchange policy for spare parts?',
     answer:
-      'Yes. Our workshop at Street No 2, Denter Painter Market near New Bus Stand Sukkur provides full denting, painting, mechanical repairs, and insurance claim handling.',
+      'Unused spare parts in original unopened packaging with intact seals can be exchanged within 7 days of delivery. Message 0334-9310999 with your order number for quick assistance.',
     sort_order: 4,
     is_visible: true,
   },
@@ -847,7 +940,9 @@ export function createFallbackOrder(payload: {
       name: prod.name,
       slug: prod.slug,
       sku: prod.sku,
-      image: prod.images[0] || '/assets/brand/logo.jpg',
+      image:
+        prod.images[0] ||
+        'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png',
       price: unitPrice,
       quantity: Math.max(1, reqItem.quantity),
       size: reqItem.size || prod.sizes[0] || 'Standard Fit',

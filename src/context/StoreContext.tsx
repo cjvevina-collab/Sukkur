@@ -59,6 +59,9 @@ interface StoreContextValue {
   showToast: (message: string, type?: 'success' | 'error') => void;
   formatPrice: (amount: number) => string;
 
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
+
   adminToken: string | null;
   adminAuthInfo: AdminAuthInfo;
   refreshAdminAuth: () => Promise<void>;
@@ -71,8 +74,16 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 const CART_STORAGE_KEY = 'smp_cart_v1';
 const WISHLIST_STORAGE_KEY = 'smp_wishlist_v1';
 const RECENT_STORAGE_KEY = 'smp_recent_v1';
+const THEME_STORAGE_KEY = 'smp_theme_v1';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [settings, setSettings] = useState<SiteSettings>(DEMO_SETTINGS);
   const [categories, setCategories] = useState<Category[]>(DEMO_CATEGORIES);
   const [banners, setBanners] = useState<Banner[]>(DEMO_BANNERS);
@@ -124,6 +135,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
   }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!toast) return;
@@ -244,7 +273,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             slug: product.slug,
             name: product.name,
             sku: product.sku,
-            image: product.images[0] || '/assets/brand/logo.jpg',
+            image:
+              product.images[0] ||
+              'https://i.postimg.cc/tg0XG34G/Sukkur-Motor-s-Point-Automotive-Emblem.png',
             price: unitPrice,
             quantity: Math.min(qty, product.stock_qty),
             size: chosenSize,
@@ -381,6 +412,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         toast,
         showToast,
         formatPrice,
+        theme,
+        toggleTheme,
         adminToken,
         adminAuthInfo,
         refreshAdminAuth,
